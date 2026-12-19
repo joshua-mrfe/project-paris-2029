@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f2937">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Project Paris 2029</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#202633;background:#f5f3ee}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:720px;margin:auto;padding:18px}
+header{background:#202b3b;color:white;padding:26px 22px;border-radius:20px;margin:10px 0 18px}
+.eyebrow{letter-spacing:.14em;font-size:11px;color:#e4c99a;font-weight:700}
+h1{font-family:Georgia,serif;font-size:30px;margin:8px 0}header p{color:#e8edf4;margin:0}
+.card{background:white;border:1px solid #e5e1d8;border-radius:16px;padding:17px;margin:13px 0;box-shadow:0 4px 16px #1f29370b}
+h2{font-size:17px;margin:0 0 12px}.muted{color:#687386;font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f7f6f2;border-radius:12px;padding:13px}
+.stat strong{display:block;font-size:21px;margin-top:4px}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}
+input{width:100%;padding:12px;border:1px solid #d6d9df;border-radius:10px;font:inherit;background:#fff}
+button{border:0;border-radius:10px;padding:12px 15px;background:#25354a;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:#eceff3;color:#273449}
+.row{display:flex;gap:9px;align-items:center}.row input{flex:1}
+.progress{height:10px;background:#e9edf0;border-radius:99px;overflow:hidden;margin:10px 0}.bar{height:100%;background:#3b896b;width:0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #edf0f2;font-size:14px}
+.check:last-child{border:0}.check input{width:19px;height:19px;margin:0;flex:none;accent-color:#3b896b}
+.month{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.small{font-size:12px;color:#687386}footer{text-align:center;color:#778092;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="eyebrow">THE ROAD TO FOREVER</div>
+<h1>Project Paris 2029 🇫🇷</h1>
+<p>One monthly step closer to the Eiffel Tower proposal.</p>
+</header>
+<section class="card">
+<h2>Your Paris savings</h2>
+<div class="stats">
+<div class="stat"><span class="muted">Your saved total (PHP)</span><strong id="saved">₱0</strong></div>
+<div class="stat"><span class="muted">Your target (PHP)</span><strong id="targetLabel">₱600,000</strong></div>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="muted" id="percent">0% of target</div>
+<label for="target">Savings target (PHP)</label><input id="target" type="number" min="1" value="600000">
+<label for="contribution">Record a contribution (PHP equivalent)</label>
+<div class="row"><input id="contribution" type="number" min="0" placeholder="e.g. 5000"><button id="add">Add</button></div>
+<p class="small">Enter the PHP equivalent of what you personally saved. For NT$ contributions, convert using the rate you actually receive. This tracker stores data on this device/browser only.</p>
+</section>
+<section class="card">
+<div class="month"><h2>Monthly 10th checklist</h2><span class="small">Reset each month</span></div>
+<div id="checks">
+<label class="check"><input type="checkbox" data-task="debt"> <span>Make my required debt payment first.</span></label>
+<label class="check"><input type="checkbox" data-task="emergency"> <span>Keep building or protect my emergency fund.</span></label>
+<label class="check"><input type="checkbox" data-task="save"> <span>Transfer my planned amount to the Paris fund.</span></label>
+<label class="check"><input type="checkbox" data-task="record"> <span>Record my contribution in this tracker.</span></label>
+<label class="check"><input type="checkbox" data-task="review"> <span>Review my balance and next month's realistic target.</span></label>
+</div>
+<p class="small">Tip: don't skip debt payments or use emergency savings to hit the travel goal.</p>
+<button class="secondary" id="reset">Reset monthly checklist</button>
+</section>
+<section class="card">
+<h2>Monthly savings log</h2>
+<div id="log" class="muted">No contributions recorded yet.</div>
+</section>
+<footer>Made for your October 2029 Paris proposal • Your data stays in this browser.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const read=()=>JSON.parse(localStorage.getItem('paris2029')||'{"target":600000,"total":0,"log":[],"checks":{}}');
+let state=read();
+function money(n){return '₱'+Number(n||0).toLocaleString('en-PH',{maximumFractionDigits:2})}
+function render(){
+ $('target').value=state.target; $('targetLabel').textContent=money(state.target);
+ $('saved').textContent=money(state.total);
+ const pct=state.target?Math.min(100,state.total/state.target*100):0;
+ $('bar').style.width=pct+'%'; $('percent').textContent=pct.toFixed(1)+'% of target';
+ const checks=state.checks||{};
+ document.querySelectorAll('[data-task]').forEach(c=>c.checked=!!checks[c.dataset.task]);
+ $('log').innerHTML=state.log.length?state.log.slice().reverse().map(x=>`<p>• ${x.date}: <strong>${money(x.amount)}</strong></p>`).join(''):'No contributions recorded yet.';
+}
+function save(){localStorage.setItem('paris2029',JSON.stringify(state));render()}
+$('target').addEventListener('change',e=>{state.target=Math.max(1,Number(e.target.value)||600000);save()});
+$('add').onclick=()=>{const amount=Number($('contribution').value);if(!(amount>0)){alert('Enter a contribution greater than zero.');return}
+state.total+=amount;state.log.push({date:new Date().toLocaleDateString(),amount});$('contribution').value='';save()};
+document.querySelectorAll('[data-task]').forEach(c=>c.addEventListener('change',()=>{state.checks=state.checks||{};state.checks[c.dataset.task]=c.checked;save()}));
+$('reset').onclick=()=>{if(confirm('Reset the monthly checklist? Your savings total and log will stay.')){state.checks={};save()}};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>

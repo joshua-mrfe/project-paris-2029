@@ -1,0 +1,9 @@
+{
+  "name": "Project Paris 2029",
+  "short_name": "Paris 2029",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f3ee",
+  "theme_color": "#202b3b",
+  "description": "Monthly savings checklist and tracker for the Paris 2029 proposal."
+}
